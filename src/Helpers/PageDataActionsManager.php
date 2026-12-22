@@ -70,7 +70,7 @@ class PageDataActionsManager
         $markdown = str_replace("{org}", config("privacy-policy.company"), $markdown);
 
         $params = config("privacy-policy.params");
-        $replace = ! empty($params) ? ", $params" : "";
+        $replace = ! empty($params) ? "$params" : "";
         $markdown = str_replace("{params}", $replace, $markdown);
 
         $markdown = str_replace("{address}", config("privacy-policy.address"), $markdown);
