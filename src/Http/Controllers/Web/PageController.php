@@ -23,4 +23,11 @@ class PageController extends Controller
         $text = PageDataActions::getAgreementData();
         return view("pp::web.pages.user-agreement", compact('metas', 'text'));
     }
+
+    public function cookies(): View
+    {
+        $metas = MetaActions::renderByPage("cookies-policy");
+        $text = PageDataActions::getCookiesPolicyData();
+        return view("pp::web.pages.cookies-policy", compact('metas', 'text'));
+    }
 }

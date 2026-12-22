@@ -9,4 +9,5 @@ Route::middleware(["web"])
         $controller = config("privacy-policy.customPageWebController") ?? PageController::class;
         Route::get("/privacy-policy", [$controller, "privacy"])->name("privacy-policy");
         Route::get("/user-agreement", [$controller, "agreement"])->name("user-agreement");
+        Route::get("/cookies-policy", [$controller, "cookies"])->name("cookies-policy");
     });

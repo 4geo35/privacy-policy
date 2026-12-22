@@ -44,9 +44,7 @@ class PageDataActionsManager
         $markdown = str_replace("{params}", $replace, $markdown);
 
         $markdown = str_replace("{address}", config("privacy-policy.address"), $markdown);
-
         $markdown = str_replace("{email}", config("privacy-policy.email"), $markdown);
-
         $markdown = $this->replaceData($markdown);
 
         return Str::markdown($markdown);
@@ -58,10 +56,27 @@ class PageDataActionsManager
         if (!$markdown) { return ""; }
 
         $markdown = str_replace("{org}", config("privacy-policy.company"), $markdown);
-
         $markdown = str_replace("{policy}", route("web.privacy-policy"), $markdown);
-
         $markdown = str_replace("{app}", config("app.name"), $markdown);
+
+        return Str::markdown($markdown);
+    }
+
+    public function getCookiesPolicyData(): string
+    {
+        $markdown = $this->getDataFromUrl(config("privacy-policy.cookiesPolicyMarkdownUrl"), "cookies-policy-markdown-data");
+        if (!$markdown) { return ""; }
+
+        $markdown = str_replace("{org}", config("privacy-policy.company"), $markdown);
+
+        $params = config("privacy-policy.params");
+        $replace = ! empty($params) ? ", $params" : "";
+        $markdown = str_replace("{params}", $replace, $markdown);
+
+        $markdown = str_replace("{address}", config("privacy-policy.address"), $markdown);
+        $markdown = str_replace("{email}", config("privacy-policy.email"), $markdown);
+        $homeUrl = Route::has("web.home") ? route("web.home") : "/";
+        $markdown = str_replace("{home}", $homeUrl, $markdown);
 
         return Str::markdown($markdown);
     }
