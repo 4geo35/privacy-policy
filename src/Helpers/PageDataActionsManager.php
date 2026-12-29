@@ -13,70 +13,86 @@ class PageDataActionsManager
 {
     public function getPrivacyData(): string
     {
-        $markdown = $this->getDataFromUrl(config("privacy-policy.privacyMarkdownUrl"), "privacy-markdown-data");
-        if (!$markdown) { return ""; }
-
-        $markdown = str_replace("{org}", config("privacy-policy.company"), $markdown);
-
-        $markdown = str_replace("{params}", config("privacy-policy.params"), $markdown);
-
-        $homeUrl = Route::has("web.home") ? route("web.home") : "/";
-        $markdown = str_replace("{home}", $homeUrl, $markdown);
-
-        $markdown = str_replace("{policy}", route("web.privacy-policy"), $markdown);
-
-        $markdown = str_replace("{email}", config("privacy-policy.email"), $markdown);
-
-        $markdown = $this->replaceData($markdown);
-
-        return Str::markdown($markdown);
+        return $this->buildPageData(
+            config("privacy-policy.privacyMarkdownUrl"),
+            "privacy-markdown-data",
+            ["{org}", "{params}", "{email}", "{data}"],
+            ["{home}", "{policy}"]
+        );
     }
 
     public function getAgreementData(): string
     {
-        $markdown = $this->getDataFromUrl(config("privacy-policy.agreementMarkdownUrl"), "agreement-markdown-data");
-        if (!$markdown) { return ""; }
-
-        $markdown = str_replace("{org}", config("privacy-policy.company"), $markdown);
-
-        $params = config("privacy-policy.params");
-        $replace = ! empty($params) ? ", $params" : "";
-        $markdown = str_replace("{params}", $replace, $markdown);
-
-        $markdown = str_replace("{address}", config("privacy-policy.address"), $markdown);
-        $markdown = str_replace("{email}", config("privacy-policy.email"), $markdown);
-        $markdown = $this->replaceData($markdown);
-
-        return Str::markdown($markdown);
+        return $this->buildPageData(
+            config("privacy-policy.agreementMarkdownUrl"),
+            "agreement-markdown-data",
+            ["{org}", "{params}", "{address}", "{email}", "{data}"]
+        );
     }
 
     public function getCookiesData(): string
     {
-        $markdown = $this->getDataFromUrl(config("privacy-policy.cookiesMarkdownUrl"), "cookies-markdown-data");
-        if (!$markdown) { return ""; }
-
-        $markdown = str_replace("{org}", config("privacy-policy.company"), $markdown);
-        $markdown = str_replace("{policy}", route("web.privacy-policy"), $markdown);
-        $markdown = str_replace("{app}", config("app.name"), $markdown);
-
-        return Str::markdown($markdown);
+        return $this->buildPageData(
+            config("privacy-policy.cookiesMarkdownUrl"),
+            "cookies-markdown-data",
+            ["{org}", "{app}"],
+            ["{policy}"]
+        );
     }
 
     public function getCookiesPolicyData(): string
     {
-        $markdown = $this->getDataFromUrl(config("privacy-policy.cookiesPolicyMarkdownUrl"), "cookies-policy-markdown-data");
+        return $this->buildPageData(
+            config("privacy-policy.cookiesPolicyMarkdownUrl"),
+            "cookies-policy-markdown-data",
+            ["{org}", "{params}", "{address}", "{email}", "{data}"],
+            ["{home}"]
+        );
+    }
+
+    public function getSiteUsageData(): string
+    {
+        return $this->buildPageData(
+            config("privacy-policy.siteUsageMarkdownUrl"),
+            "site-usage-markdown-data",
+            ["{org}", "{params}", "{address}", "{email}", "{phone}", "{goals}", "{data}"],
+            ["{home}", "{policy}", "{cookies-policy}", "{user-agreement}"],
+            true // подтягивать медблоки
+        );
+    }
+
+    /**
+     * Скачивает markdown, заменяет параметры и конвертирует в HTML.
+     * $textParams — плейсхолдеры с простыми строками из конфига,
+     * $linkParams — плейсхолдеры с маршрутами,
+     * $withMedinfo — подтягивать медблоки перед заменой общих параметров.
+     */
+
+    protected function buildPageData(
+        ?string $url,
+        string $cacheKey,
+        array $textParams = [],
+        array $linkParams = [],
+        bool $withMedInfo = false
+    ): string {
+        $markdown = $this->getDataFromUrl($url, $cacheKey);
         if (!$markdown) { return ""; }
 
-        $markdown = str_replace("{org}", config("privacy-policy.company"), $markdown);
+        if ($withMedInfo && config("privacy-policy.pullMedInfo")) {
+            $medInfoUsage = $this->getDataFromUrl(config("privacy-policy.medInfoUsageMarkdownUrl"), "medInfo-usage-markdown-data") ?? "";
+            $medInfoAfterEffects = $this->getDataFromUrl(config("privacy-policy.medInfoAfterEffectsMarkdownUrl"), "medInfo-after-effects-markdown-data") ?? "";
+            $markdown = str_replace(["{medinfo-usage}", "{medinfo-after-effects}"], [$medInfoUsage, $medInfoAfterEffects], $markdown);
+        } elseif ($withMedInfo) {
+            $markdown = str_replace(["{medinfo-usage}", "{medinfo-after-effects}"], "", $markdown);
+        }
 
-        $params = config("privacy-policy.params");
-        $replace = ! empty($params) ? "$params" : "";
-        $markdown = str_replace("{params}", $replace, $markdown);
+        foreach ($textParams as $param) {
+            $markdown = str_replace($param, $this->resolveParam($param), $markdown);
+        }
 
-        $markdown = str_replace("{address}", config("privacy-policy.address"), $markdown);
-        $markdown = str_replace("{email}", config("privacy-policy.email"), $markdown);
-        $homeUrl = Route::has("web.home") ? route("web.home") : "/";
-        $markdown = str_replace("{home}", $homeUrl, $markdown);
+        foreach ($linkParams as $param) {
+            $markdown = str_replace($param, $this->resolveLink($param), $markdown);
+        }
 
         return Str::markdown($markdown);
     }
@@ -98,15 +114,46 @@ class PageDataActionsManager
         });
     }
 
-    protected function replaceData($markdown): string
+    protected function resolveParam(string $param): string
     {
-        $dataStr = config("privacy-policy.data");
-        $dataArray = explode(" ; ", $dataStr);
+        $value = match ($param) {
+            "{org}"     => config("privacy-policy.company"),
+            "{params}"  => (string) config("privacy-policy.params"),
+            "{address}" => config("privacy-policy.address"),
+            "{email}"   => config("privacy-policy.email"),
+            "{phone}"   => config("privacy-policy.phone", ""),
+            "{app}"     => config("app.name"),
+            "{data}"    => $this->buildList(config("privacy-policy.data")),
+            "{goals}"   => $this->buildList(config("privacy-policy.goals")),
+            default     => "",
+        };
+
+        // частный случай {params}: пустое значение должно схлопываться вместе с запятой
+        if ($param === "{params}") {
+            return ! empty($value) ? ", $value" : "";
+        }
+
+        return $value;
+    }
+
+    protected function resolveLink(string $param): string
+    {
+        return match ($param) {
+            "{home}"           => Route::has("web.home") ? route("web.home") : "/",
+            "{policy}"         => route("web.privacy-policy"),
+            "{cookies-policy}" => route("web.cookies-policy"),
+            "{user-agreement}" => route("web.user-agreement"),
+            default            => $param,
+        };
+    }
+
+    protected function buildList(?string $source): string
+    {
         $replaceString = "";
-        foreach ($dataArray as $item) {
+        foreach (explode(" ; ", (string) $source) as $item) {
             if (empty($item)) { continue; }
             $replaceString .= "\n- $item";
         }
-        return str_replace("{data}", $replaceString, $markdown);
+        return $replaceString;
     }
 }

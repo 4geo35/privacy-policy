@@ -30,4 +30,11 @@ class PageController extends Controller
         $text = PageDataActions::getCookiesPolicyData();
         return view("pp::web.pages.cookies-policy", compact('metas', 'text'));
     }
+
+    public function siteUsage(): View
+    {
+        $metas = MetaActions::renderByPage("site-usage");
+        $text = PageDataActions::getSiteUsageData();
+        return view("pp::web.pages.site-usage", compact('metas', 'text'));
+    }
 }

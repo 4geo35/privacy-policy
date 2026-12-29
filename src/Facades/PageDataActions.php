@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Facade;
  * @method static string getAgreementData()
  * @method static string getCookiesData()
  * @method static string getCookiesPolicyData()
+ * @method static string getSiteUsageData()
  *
  * @see PageDataActionsManager
  */

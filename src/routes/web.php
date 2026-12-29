@@ -10,4 +10,5 @@ Route::middleware(["web"])
         Route::get("/privacy-policy", [$controller, "privacy"])->name("privacy-policy");
         Route::get("/user-agreement", [$controller, "agreement"])->name("user-agreement");
         Route::get("/cookies-policy", [$controller, "cookies"])->name("cookies-policy");
+        Route::get("/site-usage", [$controller, "siteUsage"])->name("site-usage");
     });
