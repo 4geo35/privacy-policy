@@ -125,7 +125,7 @@ class PageDataActionsManager
             "{app}"     => config("app.name"),
             "{data}"    => $this->buildList(config("privacy-policy.data")),
             "{goals}"   => config("privacy-policy.goals",""),
-            "{services}" => config("app.services",""),
+            "{services}" => config("privacy-policy.services",""),
             default     => "",
         };
 
