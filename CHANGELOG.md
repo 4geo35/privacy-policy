@@ -7,13 +7,13 @@
     - вьюха `web/pages/site-usage.blade.php` и инклуды `includes/site-usage-metas`, `includes/site-usage-breadcrumbs`;
     - зеркальные вьюхи в `livewire/web/` (при наличии).
 - Метод `getSiteUsageData()` в `PageDataActionsManager` с текстом из репозитория `policy-text` (`site-usage.md`).
-- Параметры страницы: `{home}`, `{cookies-policy}`, `{policy}`, `{user-agreement}`, `{data}`, `{phone}`, `{goals}`, `{org}`, `{params}`, `{address}`, `{email}`.
+- Параметры страницы: `{home}`, `{cookies-policy}`, `{policy}`, `{user-agreement}`, `{site-usage}`, `{data}`, `{phone}`, `{goals}`,`{org}`, `{services}`, `{params}`, `{address}`, `{email}`.
 - Подтягивание блоков для медицинских организаций в текст соглашения:
     - `{medinfo-usage}` → `medinfo-usage.md`;
     - `{medinfo-after-effects}` → `medinfo-after-effects.md`;
     - включается флагом `pullMedInfo` в конфиге (`env POLICY_MEDINFO`); при выключенном флаге плейсхолдеры заменяются пустой строкой.
 - Параметры `{medinfo-usage}` и `{medinfo-after-effects}` заменяются до общих параметров, поэтому внутри подтянутых блоков тоже работают `{phone}`, `{email}` и остальные подстановки.
-- Конфиг-ключи: `siteUsagePageTitle`, `siteUsageMarkdownUrl`, `medInfoUsageMarkdownUrl`, `medInfoAfterEffectsMarkdownUrl`, `pullMedInfo`, `phone`, `org`, `goals`.
+- Конфиг-ключи: `siteUsagePageTitle`, `siteUsageMarkdownUrl`, `medInfoUsageMarkdownUrl`, `medInfoAfterEffectsMarkdownUrl`, `pullMedInfo`, `phone`, `org`, `goals`, `services`.
 
 ### Changed
 

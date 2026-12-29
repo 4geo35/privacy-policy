@@ -55,8 +55,8 @@ class PageDataActionsManager
         return $this->buildPageData(
             config("privacy-policy.siteUsageMarkdownUrl"),
             "site-usage-markdown-data",
-            ["{org}", "{params}", "{address}", "{email}", "{phone}", "{goals}", "{data}"],
-            ["{home}", "{policy}", "{cookies-policy}", "{user-agreement}"],
+            ["{org}", "{params}", "{address}", "{email}", "{phone}", "{goals}", "{data}", "{services}"],
+            ["{home}", "{policy}", "{cookies-policy}", "{user-agreement}", "{site-usage}"],
             true // подтягивать медблоки
         );
     }
@@ -124,7 +124,8 @@ class PageDataActionsManager
             "{phone}"   => config("privacy-policy.phone", ""),
             "{app}"     => config("app.name"),
             "{data}"    => $this->buildList(config("privacy-policy.data")),
-            "{goals}"   => $this->buildList(config("privacy-policy.goals")),
+            "{goals}"   => config("privacy-policy.goals"),
+            "{services}" => config("app.services"),
             default     => "",
         };
 
@@ -143,6 +144,7 @@ class PageDataActionsManager
             "{policy}"         => route("web.privacy-policy"),
             "{cookies-policy}" => route("web.cookies-policy"),
             "{user-agreement}" => route("web.user-agreement"),
+            "{site-usage}" => route("web.site-usage"),
             default            => $param,
         };
     }

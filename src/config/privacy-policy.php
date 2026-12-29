@@ -13,7 +13,7 @@ return [
     "params" => env("POLICY_PARAMS","ИНН ОГРН"),
     "data" => env("POLICY_DATA",""), // Строка разделенная " ; "
     "phone" => env("POLICY_PHONE", ""),
-    "org" => env("POLICY_ORG", ""),
+    "services" => env("POLICY_SERVICES", ""), // Строка - перечисление через ", "
     "goals" => env("POLICY_GOALS", ""),
 
     "privacyMarkdownUrl" => "https://raw.githubusercontent.com/4geo35/policy-text/refs/heads/master/policy.md",
